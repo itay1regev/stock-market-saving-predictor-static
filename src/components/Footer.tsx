@@ -4,7 +4,7 @@ import { NAV } from './navData'
 
 type FooterLink = { label: string; to: string; lang?: 'he'; description?: string }
 type FooterGroup = { heading?: string; dir?: 'rtl'; links: FooterLink[] }
-type FooterColumn = { id: string; heading: string; groups: FooterGroup[] }
+type FooterColumn = { id: string; heading: string; lang?: 'he'; groups: FooterGroup[] }
 
 /**
  * Footer columns mirror the header menu, derived from the same NAV data so the two cannot drift:
@@ -14,6 +14,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
   ...NAV.map((item) => ({
     id: item.id,
     heading: item.label,
+    lang: item.lang,
     groups: item.groups
       ? item.groups.map((g) => ({ heading: g.heading, dir: g.dir, links: g.items }))
       : [{ links: item.to ? [{ label: item.footerLabel ?? item.label, to: item.to }] : [] }],
@@ -50,7 +51,12 @@ export default function Footer() {
               const showSubheads = column.groups.length > 1
               return (
                 <section key={column.id} aria-labelledby={headingId}>
-                  <h2 id={headingId} className="text-sm font-semibold text-slate-900">
+                  <h2
+                    id={headingId}
+                    dir={column.lang === 'he' ? 'rtl' : undefined}
+                    lang={column.lang}
+                    className="text-sm font-semibold text-slate-900"
+                  >
                     {column.heading}
                   </h2>
                   {column.groups.map((group, gi) => (

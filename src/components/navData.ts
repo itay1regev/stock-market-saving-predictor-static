@@ -90,11 +90,11 @@ export const NAV: readonly NavItem[] = [
   },
   {
     id: 'funds',
-    label: 'Funds',
-    activePrefixes: ['/gemel', '/fund-exposure'],
+    label: 'חיסכון פנסיוני',
+    lang: 'he',
+    activePrefixes: ['/gemel'],
     groups: [
       {
-        heading: 'Savings & pension',
         dir: 'rtl',
         items: [
           { label: 'קרנות השתלמות', to: '/gemel/hishtalmut', lang: 'he', description: 'Study funds' },
@@ -102,11 +102,21 @@ export const NAV: readonly NavItem[] = [
           { label: 'קרנות פנסיה', to: '/gemel/pensia', lang: 'he', description: 'Pension funds' },
         ],
       },
+    ],
+  },
+  {
+    id: 'exposure',
+    label: 'Exposure Analysis',
+    activePrefixes: ['/fund-exposure'],
+    groups: [
       {
-        heading: 'Exposure analysis',
         items: [
-          { label: 'MOR Israel TA-125', to: '/fund-exposure/mor-israel-ta125' },
-          { label: 'Yalin Lapidot TA-125 Value', to: '/fund-exposure/yalin-lapidot-ta125-value' },
+          { label: 'MOR Israel TA-125', to: '/fund-exposure/mor-israel-ta125', description: 'Full holdings by company and sector' },
+          {
+            label: 'Yalin Lapidot TA-125 Value',
+            to: '/fund-exposure/yalin-lapidot-ta125-value',
+            description: 'Full holdings by company and sector',
+          },
         ],
       },
     ],

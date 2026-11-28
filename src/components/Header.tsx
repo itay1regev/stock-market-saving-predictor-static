@@ -6,7 +6,7 @@ import { ChevronIcon, CloseIcon } from './icons'
 import { NAV, type NavItem } from './navData'
 
 // Editorial items (How to Invest, News) sit at the far end of the desktop bar, past a hairline.
-const PUSH_END = 'ms-auto border-s border-slate-200 ps-2 xl:ps-3'
+const PUSH_END = 'ms-auto border-s border-slate-200 ps-2'
 // Static class map so Tailwind sees every class. Stocks: "US stocks" spans both rows of the first column.
 const MEGA_LAYOUT = {
   2: 'grid grid-cols-2 gap-x-6 gap-y-3 [&>*:first-child]:row-span-2',
@@ -20,7 +20,7 @@ const LG_QUERY = '(min-width: 64rem)'
 /* Class tokens                                                        */
 /* ------------------------------------------------------------------ */
 
-const TOP_BASE = 'inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium xl:px-3'
+const TOP_BASE = 'inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium'
 const TOP_IDLE = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
 const TOP_ACTIVE = 'bg-indigo-50 text-indigo-700'
 
@@ -302,7 +302,7 @@ export default function Header() {
 
           {/* Desktop navigation */}
           <nav ref={navRef} aria-label="Main" className="hidden min-w-0 flex-1 lg:block">
-            <ul className="flex items-center gap-0.5 whitespace-nowrap xl:gap-1">
+            <ul className="flex items-center gap-0.5 whitespace-nowrap">
               {NAV.map((item) => {
                 const active = isSectionActive(item, pathname)
 
@@ -342,7 +342,7 @@ export default function Header() {
                       onClick={() => toggleDropdown(item.id)}
                       className={`${TOP_BASE} ${active ? TOP_ACTIVE : TOP_IDLE}`}
                     >
-                      {item.label}
+                      {item.lang === 'he' ? <HebrewText>{item.label}</HebrewText> : item.label}
                       {active && <span className="sr-only">(current section)</span>}
                       <span aria-hidden="true" className="inline-flex">
                         <ChevronIcon direction={open ? 'up' : 'down'} className="h-4 w-4" />
@@ -454,7 +454,7 @@ export default function Header() {
                       className={`${MOBILE_TOP} justify-between gap-2 ${active ? TOP_ACTIVE : MOBILE_TOP_IDLE}`}
                     >
                       <span>
-                        {item.label}
+                        {item.lang === 'he' ? <HebrewText>{item.label}</HebrewText> : item.label}
                         {active && <span className="sr-only">(current section)</span>}
                       </span>
                       <span aria-hidden="true" className="inline-flex">
