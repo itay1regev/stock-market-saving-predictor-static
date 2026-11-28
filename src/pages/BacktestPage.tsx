@@ -17,7 +17,9 @@ import { ErrorState, LoadingState } from '../components/StatusMessage'
 import StatCard from '../components/StatCard'
 import DataDisclaimer from '../components/DataDisclaimer'
 import PageMasthead from '../components/PageMasthead'
+import Segmented, { type SegmentedChoice } from '../components/Segmented'
 import { CARD_PAD, PAGE } from '../components/pageStyles'
+import ScrollRegion from '../components/ScrollRegion'
 
 type Scenario = BacktestResult & { scenario_id: string; scenario_label: string }
 type ScenarioMap = Record<string, Scenario>
@@ -27,17 +29,11 @@ const currencyPrecise = new Intl.NumberFormat('en-US', { style: 'currency', curr
 const currencyCompact = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact' })
 const percent = (v: number) => `${(v * 100).toFixed(2)}%`
 const PANEL = `rounded-lg border border-slate-200 bg-white shadow-sm ${CARD_PAD}`
-// Tables scroll inside their panel (bleeding to its edges on phones) while the heading stays put.
-const TABLE_SCROLL = '-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6'
 
 /* Scenario ids are `{asset}__{strategy}`; labels are `Asset (TICKER) -- Strategy -- amounts`. */
 const STRATEGY_SHORT: Record<string, string> = { lump_sum: 'Lump sum', monthly_dca: 'Monthly', combo: 'Both' }
 
-interface Choice {
-  id: string
-  label: string
-  sub?: string
-}
+type Choice = SegmentedChoice
 
 function labelParts(label: string): string[] {
   return label.split(' -- ')
@@ -63,48 +59,6 @@ function buildChoices(scenarios: ScenarioMap): { assets: Choice[]; strategies: C
     }
   }
   return { assets, strategies }
-}
-
-/** Segmented control built from native radios: arrow keys and screen-reader semantics come for free. */
-function Segmented({
-  legend,
-  name,
-  choices,
-  value,
-  onChange,
-}: {
-  legend: string
-  name: string
-  choices: Choice[]
-  value: string
-  onChange: (id: string) => void
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="text-sm font-medium text-slate-700">{legend}</legend>
-      <div
-        className="mt-1.5 grid gap-1 rounded-lg bg-slate-100 p-1"
-        style={{ gridTemplateColumns: `repeat(${choices.length}, minmax(0, 1fr))` }}
-      >
-        {choices.map((c) => (
-          <label key={c.id} className="relative">
-            <input
-              type="radio"
-              name={name}
-              value={c.id}
-              checked={value === c.id}
-              onChange={() => onChange(c.id)}
-              className="peer sr-only"
-            />
-            <span className="flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-md px-2 py-1 text-center text-sm font-medium leading-tight text-slate-600 hover:text-slate-900 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-indigo-600">
-              {c.label}
-              {c.sub && <span className="text-xs font-normal text-slate-500">{c.sub}</span>}
-            </span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
 }
 
 export default function BacktestPage() {
@@ -253,7 +207,7 @@ export default function BacktestPage() {
 
           <div className={PANEL}>
             <h2 className="mb-4 text-lg font-semibold text-slate-900">Annual returns detail</h2>
-            <div className={TABLE_SCROLL}>
+            <ScrollRegion label="Annual returns detail" className="-mx-4 sm:-mx-6" innerClassName="px-4 sm:px-6">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-500">
@@ -274,12 +228,12 @@ export default function BacktestPage() {
                 ))}
               </tbody>
             </table>
-            </div>
+            </ScrollRegion>
           </div>
 
           <div className={PANEL}>
             <h2 className="mb-4 text-lg font-semibold text-slate-900">Worst drawdowns</h2>
-            <div className={TABLE_SCROLL}>
+            <ScrollRegion label="Worst drawdowns" className="-mx-4 sm:-mx-6" innerClassName="px-4 sm:px-6">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-500">
@@ -302,12 +256,12 @@ export default function BacktestPage() {
                 ))}
               </tbody>
             </table>
-            </div>
+            </ScrollRegion>
           </div>
 
           <div className={PANEL}>
             <h2 className="mb-4 text-lg font-semibold text-slate-900">Trailing returns (annualized)</h2>
-            <div className={TABLE_SCROLL}>
+            <ScrollRegion label="Trailing returns" className="-mx-4 sm:-mx-6" innerClassName="px-4 sm:px-6">
             <table className="w-full min-w-[420px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-left text-slate-500">
@@ -328,7 +282,7 @@ export default function BacktestPage() {
                 </tr>
               </tbody>
             </table>
-            </div>
+            </ScrollRegion>
           </div>
 
           <p className="text-xs text-slate-400">

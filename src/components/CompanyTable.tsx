@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Company } from '../types'
 import { ChevronIcon } from './icons'
 import { CELL, FIELD, STICKY_TD, STICKY_TH } from './pageStyles'
+import ScrollRegion from './ScrollRegion'
 
 type SortKey = 'weight_pct' | 'pe' | 'pb' | 'roe_pct'
 
@@ -91,7 +92,7 @@ export default function CompanyTable({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm" dir="rtl">
+      <ScrollRegion label="חברות מדד ת״א-125" stickyStart dir="rtl" className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
@@ -132,7 +133,7 @@ export default function CompanyTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </>
   )
 }

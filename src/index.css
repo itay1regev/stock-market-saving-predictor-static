@@ -11,3 +11,17 @@ body {
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/*
+ * Scroll container for Markdown tables: a soft shadow shows on whichever edge still has hidden content and
+ * disappears once that edge is reached (covers scroll with the content, shadows stay put). Symmetric, so it
+ * works in RTL too. The cover colour matches the article page background (slate-50).
+ */
+.table-scroll {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-slate-50) 30%, rgb(248 250 252 / 0)) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-slate-50) 30%, rgb(248 250 252 / 0)) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / 0.16), transparent) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.16), transparent) right center / 0.75rem 100% no-repeat scroll;
+}

@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useScrollableTables } from '../components/ScrollRegion'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { renderMarkdown } from '../lib/markdown'
 import LearnArticleCard from '../components/LearnArticleCard'
@@ -55,6 +56,8 @@ export default function LearnArticlePage() {
   const { hub, error } = useLearnHub()
   const article = hub ? getArticle(hub, slug) : undefined
   const rendered = useMemo(() => (article ? renderBody(article.body) : null), [article])
+  const proseRef = useRef<HTMLDivElement>(null)
+  useScrollableTables(proseRef, rendered)
 
   if (!hub) {
     return (
@@ -129,6 +132,7 @@ export default function LearnArticlePage() {
           )}
 
           <div
+            ref={proseRef}
             className="prose prose-slate mt-8 max-w-none prose-headings:font-semibold prose-headings:text-slate-900 prose-a:text-indigo-700 prose-blockquote:border-indigo-300 prose-blockquote:bg-slate-50 prose-blockquote:py-1 prose-blockquote:not-italic prose-h2:text-xl prose-table:text-sm prose-td:align-top sm:prose-h2:text-2xl"
             dangerouslySetInnerHTML={{ __html: rendered.html }}
           />

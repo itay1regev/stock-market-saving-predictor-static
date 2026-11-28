@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useScrollableTables } from '../components/ScrollRegion'
 import { Link, useParams } from 'react-router-dom'
 import NewsCard from '../components/NewsCard'
 import DataDisclaimer from '../components/DataDisclaimer'
@@ -12,6 +13,8 @@ export default function NewsArticlePage() {
   const { posts, error, retry } = useNews()
   const post = posts?.find((p) => p.slug === slug)
   const html = useMemo(() => (post ? renderMarkdown(post.content) : ''), [post])
+  const proseRef = useRef<HTMLDivElement>(null)
+  useScrollableTables(proseRef, html)
 
   if (!post) {
     return (
@@ -109,6 +112,7 @@ export default function NewsArticlePage() {
               className="-mx-4 mt-6 aspect-[40/21] w-[calc(100%+2rem)] max-w-none object-cover sm:mx-0 sm:w-full sm:rounded-lg"
             />}
           <div
+            ref={proseRef}
             className="prose prose-slate mt-8 max-w-[68ch] prose-headings:text-slate-900 prose-h2:mt-10 prose-h2:text-xl prose-h2:font-bold sm:prose-h2:text-2xl prose-a:text-indigo-700 prose-table:text-sm prose-th:text-left prose-td:align-top prose-td:tabular-nums"
             dangerouslySetInnerHTML={{ __html: html }}
           />

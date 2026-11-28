@@ -11,7 +11,7 @@ const md = new Marked({
       html
         .replace(/<a href="(https?:\/\/[^"]*)"/gi, '<a href="$1" target="_blank" rel="noopener noreferrer"')
         // Wide tables scroll inside their own box instead of widening the page on phones.
-        .replace(/<table>/g, '<div class="overflow-x-auto"><table>')
+        .replace(/<table>/g, '<div class="table-scroll"><table>')
         .replace(/<\/table>/g, '</table></div>'),
   },
 })

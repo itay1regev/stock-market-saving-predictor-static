@@ -18,6 +18,7 @@ import StatCard from '../components/StatCard'
 import DataDisclaimer from '../components/DataDisclaimer'
 import PageMasthead from '../components/PageMasthead'
 import { CELL, PAGE, STICKY_TD, STICKY_TH } from '../components/pageStyles'
+import ScrollRegion from '../components/ScrollRegion'
 
 function midpoint(range: ReitYear['noi']): number | null {
   if (range.value != null) return range.value
@@ -176,7 +177,7 @@ export default function ReitStockPage() {
 
       {/* By-year table */}
       <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm sm:mb-8" dir="rtl">
-        <div className="overflow-x-auto">
+        <ScrollRegion label="נתונים לפי שנה" stickyStart>
         <table className="w-full min-w-[900px] text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
@@ -211,7 +212,7 @@ export default function ReitStockPage() {
             ))}
           </tbody>
         </table>
-        </div>
+        </ScrollRegion>
         <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400" dir="rtl">
           {missingNavYears.length > 0 &&
             `NAV ומכפיל NAV אינם זמינים עבור ${missingNavYears[0]}-${missingNavYears[missingNavYears.length - 1]} (מגבלת נתוני מאזן היסטוריים). `}

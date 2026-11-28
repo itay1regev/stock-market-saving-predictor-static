@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { UsIndexCompany } from '../types'
 import { ChevronIcon } from './icons'
 import { CELL, FIELD } from './pageStyles'
+import ScrollRegion from './ScrollRegion'
 
 type SortKey = 'rank' | 'weight_pct' | 'price' | 'change_pct' | 'market_cap'
 type SortDir = 'asc' | 'desc'
@@ -195,7 +196,7 @@ export default function UsCompanyTable({ companies }: { companies: UsIndexCompan
         </div>
       ) : (
       /* Below sm the table fits the screen (Company, Index weight, Day); from sm up it scrolls with a frozen Company column. */
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
+      <ScrollRegion label="Index companies" stickyStart className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <table className="w-full table-fixed text-sm sm:min-w-[640px] sm:table-auto">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium text-slate-500">
@@ -240,7 +241,7 @@ export default function UsCompanyTable({ companies }: { companies: UsIndexCompan
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       )}
 
       {remaining > 0 && (

@@ -5,6 +5,7 @@ import { LoadingState, ErrorState } from '../components/StatusMessage'
 import DataDisclaimer from '../components/DataDisclaimer'
 import PageMasthead from '../components/PageMasthead'
 import { PAGE } from '../components/pageStyles'
+import ScrollRegion from '../components/ScrollRegion'
 
 type Period = 'quarterly' | 'yearly'
 
@@ -36,7 +37,7 @@ function ReportTableView({ id, title, table }: { id: string; title: string; tabl
         {title}
       </h3>
       {/* Only the table scrolls sideways; the title stays put. */}
-      <div className="overflow-x-auto">
+      <ScrollRegion label={title} stickyStart>
       <table className="w-full min-w-[600px] text-sm">
         <thead>
           <tr className="border-b border-slate-200 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
@@ -74,7 +75,7 @@ function ReportTableView({ id, title, table }: { id: string; title: string; tabl
           })}
         </tbody>
       </table>
-      </div>
+      </ScrollRegion>
     </div>
   )
 }

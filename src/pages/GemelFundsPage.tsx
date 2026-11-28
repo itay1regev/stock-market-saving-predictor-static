@@ -4,6 +4,8 @@ import { LoadingState, ErrorState } from '../components/StatusMessage'
 import { ChevronIcon } from '../components/icons'
 import DataDisclaimer from '../components/DataDisclaimer'
 import PageMasthead from '../components/PageMasthead'
+import ScrollRegion from '../components/ScrollRegion'
+import Segmented from '../components/Segmented'
 import { CELL, FIELD, PAGE, STICKY_TH } from '../components/pageStyles'
 
 type GemelKind = 'hishtalmut' | 'kupot-gemel' | 'pensia'
@@ -34,9 +36,21 @@ function formatPct(v: number | null) {
   return v == null ? '—' : `${v.toFixed(2)}%`
 }
 
+/** Short, fixed segment labels for the phone period picker (the month name goes in the column header). */
+const PERIOD_SEGMENTS: { id: SortKey; label: string }[] = [
+  { id: 'month', label: 'חודש' },
+  { id: 'y1', label: 'שנה' },
+  { id: 'y3', label: '3 שנים' },
+  { id: 'y5', label: '5 שנים' },
+]
+
+function periodPhrase(key: SortKey, monthLabel: string) {
+  return key === 'month' ? `חודש ${monthLabel}` : key === 'y1' ? 'שנה' : key === 'y3' ? '3 שנים' : '5 שנים'
+}
+
 function pctColor(v: number | null) {
   if (v == null || v === 0) return 'text-slate-500'
-  return v > 0 ? 'text-emerald-600' : 'text-red-600'
+  return v > 0 ? 'text-emerald-700' : 'text-red-700'
 }
 
 export default function GemelFundsPage() {
@@ -49,12 +63,18 @@ export default function GemelFundsPage() {
   const [groupIndex, setGroupIndex] = useState(0)
   const [sortKey, setSortKey] = useState<SortKey | null>(null)
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  // Phones show one return column. Long-term products: always open on 5 years (owner's decision).
+  const [period, setPeriod] = useState<SortKey>('y5')
+  // Polite announcement after the user changes the period or the sort (focus stays on the control).
+  const [announcement, setAnnouncement] = useState('')
 
   useEffect(() => {
     setLoading(true)
     setError('')
     setGroupIndex(0)
     setSortKey(null)
+    setPeriod('y5')
+    setAnnouncement('')
     fetch(config.dataUrl)
       .then((r) => r.json())
       .then((d: GemelResponse) => setData({ ...d, groups: d.groups.filter((g) => g.rows.length > 0) }))
@@ -62,16 +82,28 @@ export default function GemelFundsPage() {
       .finally(() => setLoading(false))
   }, [config])
 
+  const group = data?.groups[groupIndex]
+  const monthLabel = group?.month_label || 'אחרון'
+  const dirPhrase = (d: 'asc' | 'desc') => (d === 'desc' ? 'מהגבוה לנמוך' : 'מהנמוך לגבוה')
+
   function handleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-    } else {
-      setSortKey(key)
-      setSortDir('desc')
-    }
+    const dir = sortKey === key ? (sortDir === 'asc' ? 'desc' : 'asc') : 'desc'
+    setSortKey(key)
+    setSortDir(dir)
+    // A sort on another period (desktop) also selects that period for the phone layout.
+    setPeriod(key)
+    setAnnouncement(`ממוין לפי ${periodPhrase(key, monthLabel)}, ${dirPhrase(dir)}`)
   }
 
-  const group = data?.groups[groupIndex]
+  function selectPeriod(next: SortKey) {
+    setPeriod(next)
+    // Never leave the table sorted by a column that isn't visible: the sort follows the period.
+    if (sortKey && sortKey !== next) setSortKey(next)
+    setAnnouncement(
+      `מציג תשואה ל${periodPhrase(next, monthLabel)}${sortKey ? `, ממוין ${dirPhrase(sortDir)}` : ''}`,
+    )
+  }
+
   const rows = group
     ? sortKey
       ? [...group.rows].sort((a, b) => {
@@ -105,13 +137,16 @@ export default function GemelFundsPage() {
 
         {!loading && !error && data && group && (
           <>
-            <label className="mb-4 flex flex-col gap-1 text-sm font-medium text-slate-700 sm:max-w-md">
+            <div className="mb-4 flex flex-col gap-3 sm:max-w-md">
+            <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
               מסלול השקעה
               <select
                 value={groupIndex}
                 onChange={(e) => {
                   setGroupIndex(Number(e.target.value))
                   setSortKey(null)
+                  // Owner's rule: a new track always opens on 5 years, like a new page.
+                  setPeriod('y5')
                 }}
                 className={`rounded-md border border-slate-300 bg-white px-3 py-2 ${FIELD}`}
               >
@@ -122,10 +157,34 @@ export default function GemelFundsPage() {
                 ))}
               </select>
             </label>
+            {/* Phones: one return column at a time, picked here. From sm up the full table shows every period. */}
+            <Segmented
+              className="sm:hidden"
+              dir="rtl"
+              lang="he"
+              legend="תקופת תשואה"
+              name="gemel-period"
+              choices={PERIOD_SEGMENTS}
+              value={period}
+              onChange={selectPeriod}
+            />
+            <p className="-mt-1 text-xs text-slate-500 sm:hidden">תשואה מצטברת, לפני דמי ניהול</p>
+            </div>
+            <p aria-live="polite" className="sr-only">
+              {announcement}
+            </p>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-              <table className="w-full min-w-[34rem] text-sm">
-                <caption className="sr-only">{group.title}</caption>
+            <ScrollRegion
+              label={group.title}
+              stickyStart
+              className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+            >
+              <table className="w-full text-sm max-sm:table-fixed sm:min-w-[34rem]">
+                <caption className="sr-only">
+                  {group.title}
+                  <span className="sm:hidden"> · תשואה ל{periodPhrase(period, monthLabel)}</span>
+                  {sortKey && ` · ממוין לפי ${periodPhrase(sortKey, monthLabel)}, ${dirPhrase(sortDir)}`}
+                </caption>
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-start text-xs font-medium text-slate-500">
                     <th scope="col" className={`${CELL} ${STICKY_TH} text-start`}>
@@ -136,7 +195,9 @@ export default function GemelFundsPage() {
                         key={col.key}
                         scope="col"
                         aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                        className={`${CELL} text-center`}
+                        className={`${CELL} whitespace-nowrap text-end sm:text-center ${col.key === period ? 'max-sm:w-28' : 'max-sm:hidden'} ${
+                          sortKey === col.key ? 'text-indigo-700' : ''
+                        }`}
                       >
                         <button
                           type="button"
@@ -162,7 +223,9 @@ export default function GemelFundsPage() {
                         <td
                           key={col.key}
                           dir="ltr"
-                          className={`${CELL} text-center tabular-nums ${pctColor(f[col.key])}`}
+                          className={`${CELL} whitespace-nowrap text-end tabular-nums max-sm:text-[15px] max-sm:font-semibold sm:text-center ${
+                            col.key === period ? '' : 'max-sm:hidden'
+                          } ${f[col.key] == null ? 'text-slate-400' : pctColor(f[col.key])}`}
                         >
                           {formatPct(f[col.key])}
                         </td>
@@ -174,13 +237,16 @@ export default function GemelFundsPage() {
                   <tfoot>
                     <tr className="border-t border-slate-200 bg-slate-50 font-medium">
                       <th scope="row" className={`${CELL} ${STICKY_TH} text-start text-slate-700`}>
-                        תשואה ממוצעת לקבוצה
+                        <span className="sm:hidden">ממוצע לקבוצה</span>
+                        <span className="max-sm:hidden">תשואה ממוצעת לקבוצה</span>
                       </th>
                       {columns.map((col) => (
                         <td
                           key={col.key}
                           dir="ltr"
-                          className={`${CELL} text-center tabular-nums ${pctColor(group.average![col.key])}`}
+                          className={`${CELL} whitespace-nowrap text-end tabular-nums max-sm:text-[15px] max-sm:font-semibold sm:text-center ${
+                            col.key === period ? '' : 'max-sm:hidden'
+                          } ${pctColor(group.average![col.key])}`}
                         >
                           {formatPct(group.average![col.key])}
                         </td>
@@ -189,7 +255,7 @@ export default function GemelFundsPage() {
                   </tfoot>
                 )}
               </table>
-            </div>
+            </ScrollRegion>
 
           </>
         )}
