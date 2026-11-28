@@ -6,10 +6,10 @@
       "key": "gdp",
       "label": "GDP",
       "category": "GDP",
-      "value": 33010.036,
+      "value": 33056.203,
       "previous": 32563.03,
-      "change": 447.0060000000012,
-      "display_value": "$33,010B",
+      "change": 493.1730000000025,
+      "display_value": "$33,056B",
       "display_previous": "$32,563B",
       "as_of": "2026-07-01",
       "source": "FRED",
@@ -252,7 +252,7 @@
         },
         {
           "date": "2026-07-01",
-          "value": 33010.036
+          "value": 33056.203
         }
       ]
     },
@@ -260,10 +260,10 @@
       "key": "gdp_growth",
       "label": "GDP Growth Rate",
       "category": "GDP",
-      "value": 3.4,
+      "value": 4.3,
       "previous": 2.2,
-      "change": 1.1999999999999997,
-      "display_value": "3.4%",
+      "change": 2.0999999999999996,
+      "display_value": "4.3%",
       "display_previous": "2.2%",
       "as_of": "2026-07-01",
       "source": "FRED",
@@ -506,7 +506,7 @@
         },
         {
           "date": "2026-07-01",
-          "value": 3.4
+          "value": 4.3
         }
       ]
     },
@@ -514,10 +514,10 @@
       "key": "gdp_per_capita",
       "label": "GDP per Capita",
       "category": "GDP",
-      "value": 96237.0,
+      "value": 96372.0,
       "previous": 95005.0,
-      "change": 1232.0,
-      "display_value": "$96,237",
+      "change": 1367.0,
+      "display_value": "$96,372",
       "display_previous": "$95,005",
       "as_of": "2026-07-01",
       "source": "FRED",
@@ -760,7 +760,7 @@
         },
         {
           "date": "2026-07-01",
-          "value": 96237.0
+          "value": 96372.0
         }
       ]
     },
@@ -1276,18 +1276,14 @@
       "key": "jobless_claims",
       "label": "Initial Jobless Claims",
       "category": "Labour",
-      "value": 203000.0,
+      "value": 189000.0,
       "previous": 202000.0,
-      "change": 1000.0,
-      "display_value": "203K",
+      "change": -13000.0,
+      "display_value": "189K",
       "display_previous": "202K",
-      "as_of": "2026-11-14",
+      "as_of": "2026-11-21",
       "source": "FRED",
       "sparkline": [
-        {
-          "date": "2025-09-27",
-          "value": 225000.0
-        },
         {
           "date": "2025-10-04",
           "value": 233000.0
@@ -1522,7 +1518,11 @@
         },
         {
           "date": "2026-11-14",
-          "value": 203000.0
+          "value": 202000.0
+        },
+        {
+          "date": "2026-11-21",
+          "value": 189000.0
         }
       ]
     },
@@ -4324,10 +4324,10 @@
       "key": "gov_spending",
       "label": "Government Spending",
       "category": "Government",
-      "value": 7907.44,
+      "value": 7903.978,
       "previous": 7755.254,
-      "change": 152.1859999999997,
-      "display_value": "$7,907B",
+      "change": 148.72400000000016,
+      "display_value": "$7,904B",
       "display_previous": "$7,755B",
       "as_of": "2026-07-01",
       "source": "FRED",
@@ -4570,7 +4570,7 @@
         },
         {
           "date": "2026-07-01",
-          "value": 7907.44
+          "value": 7903.978
         }
       ]
     },
@@ -5340,18 +5340,14 @@
       "key": "personal_income",
       "label": "Personal Income",
       "category": "Consumer",
-      "value": 27707.8,
-      "previous": 27653.4,
-      "change": 54.39999999999782,
-      "display_value": "$27,708B",
-      "display_previous": "$27,653B",
-      "as_of": "2026-09-01",
+      "value": 27909.1,
+      "previous": 27707.2,
+      "change": 201.89999999999782,
+      "display_value": "$27,909B",
+      "display_previous": "$27,707B",
+      "as_of": "2026-10-01",
       "source": "FRED",
       "sparkline": [
-        {
-          "date": "2021-10-01",
-          "value": 21370.4
-        },
         {
           "date": "2021-11-01",
           "value": 21474.7
@@ -5566,27 +5562,31 @@
         },
         {
           "date": "2026-04-01",
-          "value": 27219.3
+          "value": 27202.5
         },
         {
           "date": "2026-05-01",
-          "value": 27417.1
+          "value": 27388.4
         },
         {
           "date": "2026-06-01",
-          "value": 27479.3
+          "value": 27443.4
         },
         {
           "date": "2026-07-01",
-          "value": 27570.0
+          "value": 27536.8
         },
         {
           "date": "2026-08-01",
-          "value": 27653.4
+          "value": 27630.2
         },
         {
           "date": "2026-09-01",
-          "value": 27707.8
+          "value": 27707.2
+        },
+        {
+          "date": "2026-10-01",
+          "value": 27909.1
         }
       ]
     },
@@ -5848,10 +5848,10 @@
       "key": "building_permits",
       "label": "Building Permits",
       "category": "Housing",
-      "value": 1295.0,
+      "value": 1297.0,
       "previous": 1398.0,
-      "change": -103.0,
-      "display_value": "1,295K units",
+      "change": -101.0,
+      "display_value": "1,297K units",
       "display_previous": "1,398K units",
       "as_of": "2026-10-01",
       "source": "FRED",
@@ -6094,7 +6094,7 @@
         },
         {
           "date": "2026-10-01",
-          "value": 1295.0
+          "value": 1297.0
         }
       ]
     },
@@ -6102,18 +6102,14 @@
       "key": "mortgage_rate",
       "label": "30-Year Mortgage Rate",
       "category": "Housing",
-      "value": 7.28,
-      "previous": 7.11,
-      "change": 0.16999999999999993,
-      "display_value": "7.28%",
-      "display_previous": "7.11%",
-      "as_of": "2026-11-19",
+      "value": 7.21,
+      "previous": 7.28,
+      "change": -0.07000000000000028,
+      "display_value": "7.21%",
+      "display_previous": "7.28%",
+      "as_of": "2026-11-25",
       "source": "FRED",
       "sparkline": [
-        {
-          "date": "2025-10-02",
-          "value": 6.34
-        },
         {
           "date": "2025-10-09",
           "value": 6.3
@@ -6349,6 +6345,10 @@
         {
           "date": "2026-11-19",
           "value": 7.28
+        },
+        {
+          "date": "2026-11-25",
+          "value": 7.21
         }
       ]
     },
