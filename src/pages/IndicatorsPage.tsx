@@ -5,6 +5,8 @@ import type { Indicator, IndicatorCountry, IndicatorsResponse, IndicatorYearlySe
 import { LoadingState, ErrorState } from '../components/StatusMessage'
 import { CloseIcon, TrendIcon } from '../components/icons'
 import DataDisclaimer from '../components/DataDisclaimer'
+import PageMasthead from '../components/PageMasthead'
+import { PAGE } from '../components/pageStyles'
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 const axisMonthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short' })
@@ -43,7 +45,7 @@ function IndicatorLineChart({ points, trend }: { points: Indicator['sparkline'];
           <XAxis
             dataKey="date"
             tickFormatter={formatAxisTick}
-            tick={{ fontSize: 9, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: '#94a3b8' }}
             axisLine={false}
             tickLine={false}
             minTickGap={24}
@@ -80,7 +82,7 @@ function IndicatorCard({ indicator, onClick }: { indicator: Indicator; onClick: 
           onClick()
         }
       }}
-      className="flex cursor-pointer flex-col gap-2 rounded-lg border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md"
+      className="flex cursor-pointer flex-col gap-2 rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{indicator.label}</p>
@@ -92,7 +94,7 @@ function IndicatorCard({ indicator, onClick }: { indicator: Indicator; onClick: 
       </div>
       <p className="text-xl font-semibold text-slate-900">{indicator.display_value}</p>
       <IndicatorLineChart points={indicator.sparkline} trend={trend} />
-      <div className="flex items-center justify-between text-[11px] text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-slate-400">
         <span>As of {formatAsOf(indicator.as_of)}</span>
         {indicator.display_previous && <span>Prev: {indicator.display_previous}</span>}
       </div>
@@ -151,17 +153,17 @@ function YearlyIndicatorModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-lg bg-white p-6 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-4 shadow-xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold text-slate-900">{indicator.label}</h3>
             <p className="text-xs text-slate-500">{indicator.category} · Yearly history · Source: {indicator.source}</p>
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="-me-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             aria-label="Close"
           >
             <CloseIcon />
@@ -172,7 +174,7 @@ function YearlyIndicatorModal({
         {error && <ErrorState message={error} />}
 
         {!loading && !error && (
-          <div className="h-80">
+          <div className="h-64 sm:h-80">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={points} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#f1f5f9" />
@@ -247,17 +249,18 @@ export default function IndicatorsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">{COUNTRY_LABEL[resolvedCountry]} Economic Indicators</h1>
+    <div>
+      <PageMasthead eyebrow="Economy" title={`${COUNTRY_LABEL[resolvedCountry]} Economic Indicators`} />
+      <div className={PAGE}>
 
       {loading && <LoadingState message="Loading indicators…" />}
       {error && <ErrorState message={error} />}
 
       {!loading && !error && (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-8 sm:gap-10">
           {categories.map((category) => (
             <section key={category}>
-              <h2 className="mb-3 text-lg font-semibold text-slate-900">{category}</h2>
+              <h2 className="mb-4 border-b-2 border-slate-900 pb-2 text-lg font-bold text-slate-900 sm:text-xl">{category}</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {byCategory.get(category)!.map((indicator) => (
                   <IndicatorCard key={indicator.key} indicator={indicator} onClick={() => setSelected(indicator)} />
@@ -272,6 +275,7 @@ export default function IndicatorsPage() {
         <YearlyIndicatorModal country={resolvedCountry} indicator={selected} onClose={() => setSelected(null)} />
       )}
       <DataDisclaimer source="Federal Reserve Bank of St. Louis (FRED)" />
+      </div>
     </div>
   )
 }

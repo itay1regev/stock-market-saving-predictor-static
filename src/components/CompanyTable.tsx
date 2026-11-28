@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Company } from '../types'
 import { ChevronIcon } from './icons'
+import { CELL, FIELD, STICKY_TD, STICKY_TH } from './pageStyles'
 
 type SortKey = 'weight_pct' | 'pe' | 'pb' | 'roe_pct'
 
@@ -73,7 +74,7 @@ export default function CompanyTable({
             id="industry-filter"
             value={industryFilter}
             onChange={(e) => setIndustryFilter(e.target.value)}
-            className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-slate-700 shadow-sm focus:border-indigo-400 focus:outline-none"
+            className={`min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-slate-700 shadow-sm focus:border-indigo-400 focus:outline-none sm:flex-none ${FIELD}`}
           >
             <option value="all">כל הענפים</option>
             {industries.map((ind) => (
@@ -83,7 +84,7 @@ export default function CompanyTable({
             ))}
           </select>
           {industryFilter !== 'all' && (
-            <span className="text-slate-400">
+            <span className="shrink-0 text-slate-400">
               {rows.length} {rows.length === 1 ? 'חברה' : 'חברות'}
             </span>
           )}
@@ -91,36 +92,42 @@ export default function CompanyTable({
       )}
 
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm" dir="rtl">
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="w-full min-w-[34rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3">שם החברה</th>
+              <th className={`${CELL} ${STICKY_TH}`}>שם החברה</th>
               {COLUMNS.map((col) => (
                 <th
                   key={col.key}
-                  onClick={() => handleSort(col.key)}
-                  className="cursor-pointer select-none px-4 py-3 text-right hover:text-slate-700"
+                  aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                  className={`${CELL} text-right`}
                 >
-                  {col.label}
-                  {sortKey === col.key && (
-                    <ChevronIcon direction={sortDir === 'asc' ? 'up' : 'down'} className="mr-1 inline h-3 w-3" />
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleSort(col.key)}
+                    className="inline-flex min-h-11 select-none items-center gap-1 text-right uppercase tracking-wide hover:text-slate-700 sm:min-h-0"
+                  >
+                    {col.label}
+                    {sortKey === col.key && (
+                      <ChevronIcon direction={sortDir === 'asc' ? 'up' : 'down'} className="h-3 w-3 shrink-0" />
+                    )}
+                  </button>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((c) => (
-              <tr key={c.security_id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                <td className="px-4 py-3 font-semibold text-slate-900">
+              <tr key={c.security_id} className="group border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                <td className={`${CELL} ${STICKY_TD} font-semibold text-slate-900`}>
                   <Link to={companyHref(c)} className="hover:text-indigo-600 hover:underline">
                     {c.name}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-right text-slate-700" dir="ltr">{c.display_weight_pct}</td>
-                <td className="px-4 py-3 text-right text-slate-700" dir="ltr">{c.display_pe}</td>
-                <td className="px-4 py-3 text-right text-slate-700" dir="ltr">{c.display_pb}</td>
-                <td className="px-4 py-3 text-right text-slate-700" dir="ltr">{c.display_roe_pct}</td>
+                <td className={`${CELL} text-right tabular-nums text-slate-700`} dir="ltr">{c.display_weight_pct}</td>
+                <td className={`${CELL} text-right tabular-nums text-slate-700`} dir="ltr">{c.display_pe}</td>
+                <td className={`${CELL} text-right tabular-nums text-slate-700`} dir="ltr">{c.display_pb}</td>
+                <td className={`${CELL} text-right tabular-nums text-slate-700`} dir="ltr">{c.display_roe_pct}</td>
               </tr>
             ))}
           </tbody>

@@ -66,6 +66,12 @@ export function coverUrl(path: string | null): string | null {
   return path ? import.meta.env.BASE_URL + path.replace(/^\//, '') : null
 }
 
+/** Square, text-free category tile used as the phone thumbnail in row and grid cards. */
+export function thumbUrl(category: string): string {
+  const id = sectionForCategory(category)?.id ?? 'default'
+  return `${import.meta.env.BASE_URL}content-images/thumbs/${id}.svg`
+}
+
 let cache: Promise<NewsPost[]> | null = null
 let loaded: NewsPost[] | null = null
 

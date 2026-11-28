@@ -1,45 +1,28 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
+import { NAV } from './navData'
 
-type FooterLink = { label: string; to: string }
-type FooterColumn = { id: string; heading: string; links: FooterLink[] }
+type FooterLink = { label: string; to: string; lang?: 'he'; description?: string }
+type FooterGroup = { heading?: string; dir?: 'rtl'; links: FooterLink[] }
+type FooterColumn = { id: string; heading: string; groups: FooterGroup[] }
 
-const FOOTER_LINKS: readonly FooterColumn[] = [
-  {
-    id: 'tools',
-    heading: 'Tools',
-    links: [
-      { label: 'Backtest Portfolio', to: '/backtest' },
-      { label: 'US indicators', to: '/indicators/us' },
-      { label: 'Israel indicators', to: '/indicators/israel' },
-      { label: 'Germany indicators', to: '/indicators/germany' },
-      { label: 'S&P 500 by index weight', to: '/us-stocks/sp500' },
-      { label: 'Nasdaq 100 by index weight', to: '/us-stocks/nasdaq100' },
-      { label: 'TA-125 by index weight', to: '/companies-by-weight/ta125' },
-    ],
-  },
-  {
-    id: 'etfs',
-    heading: 'ETFs & Exposure',
-    links: [
-      { label: 'S&P 500 ETFs', to: '/etf/sp500' },
-      { label: 'MSCI World ETFs', to: '/etf/msci-world' },
-      { label: 'S&P 500 ETFs on TASE', to: '/etf/israel-sp500' },
-      { label: 'Sector Exposure', to: '/etf/sector-exposure' },
-      { label: 'MOR Israel TA-125 exposure', to: '/fund-exposure/mor-israel-ta125' },
-      { label: 'Yalin Lapidot TA-125 Value exposure', to: '/fund-exposure/yalin-lapidot-ta125-value' },
-    ],
-  },
-  {
-    id: 'resources',
-    heading: 'Resources',
-    links: [
-      { label: 'How to Invest', to: '/learn' },
-      { label: 'News', to: '/news' },
-      { label: 'Terms of Use & Disclaimer', to: '/terms' },
-    ],
-  },
+/**
+ * Footer columns mirror the header menu, derived from the same NAV data so the two cannot drift:
+ * one column per top-level item (a plain link becomes a one-link column), plus Legal.
+ */
+const FOOTER_COLUMNS: readonly FooterColumn[] = [
+  ...NAV.map((item) => ({
+    id: item.id,
+    heading: item.label,
+    groups: item.groups
+      ? item.groups.map((g) => ({ heading: g.heading, dir: g.dir, links: g.items }))
+      : [{ links: item.to ? [{ label: item.footerLabel ?? item.label, to: item.to }] : [] }],
+  })),
+  { id: 'legal', heading: 'Legal', groups: [{ links: [{ label: 'Terms of Use & Disclaimer', to: '/terms' }] }] },
 ]
+
+const LINK =
+  'inline-flex min-h-11 items-center text-sm text-slate-600 underline-offset-4 hover:text-indigo-700 hover:underline lg:min-h-0'
 
 function scrollToTop() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -48,11 +31,11 @@ function scrollToTop() {
 
 export default function Footer() {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-white">
+    <footer className="mt-12 border-t border-slate-200 bg-white sm:mt-16">
       <div className="mx-auto max-w-5xl px-4 py-10">
         {/* Row 1 — brand + link columns */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[14rem_1fr] lg:gap-10">
+          <div>
             <Logo />
             <p className="mt-3 text-sm text-slate-600">
               Tools and data pages for exploring portfolio backtests, ETFs and the Israeli market. For information and
@@ -60,30 +43,44 @@ export default function Footer() {
             </p>
           </div>
 
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-1 gap-8 sm:col-span-2 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-3"
-          >
-            {FOOTER_LINKS.map((column) => {
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-8 lg:grid-cols-4">
+            {FOOTER_COLUMNS.map((column) => {
               const headingId = `footer-${column.id}-heading`
+              // Sub-headings only where a column has several groups (e.g. US vs Israel ETFs).
+              const showSubheads = column.groups.length > 1
               return (
-                <div key={column.id}>
+                <section key={column.id} aria-labelledby={headingId}>
                   <h2 id={headingId} className="text-sm font-semibold text-slate-900">
                     {column.heading}
                   </h2>
-                  <ul aria-labelledby={headingId} className="mt-3 space-y-2">
-                    {column.links.map((link) => (
-                      <li key={link.to}>
-                        <Link
-                          to={link.to}
-                          className="inline-flex min-h-11 items-center text-sm text-slate-600 underline-offset-4 hover:text-indigo-700 hover:underline lg:min-h-0"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                  {column.groups.map((group, gi) => (
+                    <div
+                      key={gi}
+                      dir={group.dir}
+                      lang={group.dir === 'rtl' ? 'he' : undefined}
+                      className={gi === 0 ? 'mt-3' : 'mt-4'}
+                    >
+                      {showSubheads && group.heading && (
+                        <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{group.heading}</p>
+                      )}
+                      <ul className={`lg:space-y-1.5 ${showSubheads && group.heading ? 'mt-1' : ''}`}>
+                        {group.links.map((link) => (
+                          <li key={link.to}>
+                            <Link
+                              to={link.to}
+                              dir={link.lang === 'he' ? 'rtl' : undefined}
+                              lang={link.lang}
+                              title={link.lang === 'he' ? link.description : undefined}
+                              className={LINK}
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </section>
               )
             })}
           </nav>

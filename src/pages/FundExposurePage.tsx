@@ -225,9 +225,9 @@ export default function FundExposurePage() {
 
       {/* Hero */}
       <section className="bg-slate-900 text-white" dir="rtl" lang="he">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-          <p className="text-sm font-semibold tracking-wider text-indigo-300">ניתוח חשיפה · קרן מנוהלת</p>
-          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+        <div className="mx-auto max-w-5xl px-4 py-7 sm:py-10">
+          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-300">ניתוח חשיפה · קרן מנוהלת</p>
+          <h1 className="mt-2 text-[1.75rem]/tight font-bold sm:text-4xl">
             <bdi dir="ltr">{title}</bdi>
           </h1>
           <p className="mt-2 max-w-2xl text-slate-300">
@@ -240,7 +240,7 @@ export default function FundExposurePage() {
                   <NavLink
                     to={`/fund-exposure/${key}`}
                     className={({ isActive }) =>
-                      `inline-flex rounded-full border px-3 py-1.5 text-sm font-medium ${
+                      `inline-flex rounded-full border px-3 py-2.5 text-sm font-medium sm:py-1.5 ${
                         isActive
                           ? 'border-white bg-white text-slate-900'
                           : 'border-white/20 bg-white/5 text-white hover:bg-white/15'
@@ -322,9 +322,9 @@ export default function FundExposurePage() {
 
 function StatTile({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
       <dt className="text-sm text-slate-600">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold text-slate-900">{value}</dd>
+      <dd className="mt-1 text-xl font-semibold text-slate-900 sm:text-2xl">{value}</dd>
       {note && <dd className="mt-0.5 truncate text-xs text-slate-500">{note}</dd>}
     </div>
   )
@@ -332,7 +332,7 @@ function StatTile({ label, value, note }: { label: string; value: ReactNode; not
 
 function Card({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
       <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>
       <div className="mt-4">{children}</div>
@@ -370,7 +370,7 @@ function SectorChart({
               aria-pressed={selected === r.sector}
               onClick={() => onSelect(selected === r.sector ? null : r.sector)}
               title={`${r.sector}: ${r.weight.toFixed(2)}% · ${r.count} החזקות`}
-              className={`group grid w-full grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3 rounded-md px-2 py-1 text-start sm:grid-cols-[9.5rem_1fr_3.5rem] ${
+              className={`group grid w-full grid-cols-[6rem_1fr_3rem] items-center gap-2 rounded-md px-2 py-2.5 text-start sm:grid-cols-[9.5rem_1fr_3.5rem] sm:gap-3 sm:py-1 ${
                 selected === r.sector ? 'bg-indigo-50' : 'hover:bg-slate-50'
               } focus-visible:outline-2 focus-visible:outline-indigo-600`}
             >
@@ -421,7 +421,7 @@ function StaticRow({
   muted?: boolean
 }) {
   return (
-    <li className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3 px-2 py-1 sm:grid-cols-[9.5rem_1fr_3.5rem]">
+    <li className="grid grid-cols-[6rem_1fr_3rem] items-center gap-2 px-2 py-1 sm:grid-cols-[9.5rem_1fr_3.5rem] sm:gap-3">
       <span className={`truncate text-sm ${muted ? 'text-slate-500' : 'text-slate-700'}`}>{label}</span>
       <Bar value={value} max={max} color={color} />
       <span className={`text-sm ${muted ? 'text-slate-500' : 'text-slate-700'}`}>
@@ -450,7 +450,7 @@ function ActiveWeightChart({ rows }: { rows: ActiveRow[] }) {
       title="הקרן מול מדד ת״א-125"
       subtitle="הפער בנקודות אחוז בין משקל הענף בקרן (מתוך המניות המפורטות) לבין משקלו במדד."
     >
-      <div className="mb-2 grid grid-cols-[7.5rem_1fr_3.25rem] gap-3 px-2 text-xs text-slate-500 sm:grid-cols-[9.5rem_1fr_3.5rem]">
+      <div className="mb-2 grid grid-cols-[6rem_1fr_3rem] gap-2 px-2 text-xs text-slate-500 sm:grid-cols-[9.5rem_1fr_3.5rem] sm:gap-3">
         <span />
         <span className="grid grid-cols-2">
           <span className="flex items-center gap-1">
@@ -471,7 +471,7 @@ function ActiveWeightChart({ rows }: { rows: ActiveRow[] }) {
             <li
               key={r.sector}
               title={`${r.sector}: בקרן ${r.fund.toFixed(1)}% · במדד ${r.index.toFixed(1)}%`}
-              className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3 rounded-md px-2 py-1 hover:bg-slate-50 sm:grid-cols-[9.5rem_1fr_3.5rem]"
+              className="grid grid-cols-[6rem_1fr_3rem] items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-50 sm:grid-cols-[9.5rem_1fr_3.5rem] sm:gap-3"
             >
               <span className="truncate text-sm text-slate-800">{r.sector}</span>
               <span aria-hidden="true" className="relative grid h-3.5 grid-cols-2">

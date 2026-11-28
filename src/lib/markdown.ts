@@ -8,7 +8,11 @@ const md = new Marked({
   async: false,
   hooks: {
     postprocess: (html: string) =>
-      html.replace(/<a href="(https?:\/\/[^"]*)"/gi, '<a href="$1" target="_blank" rel="noopener noreferrer"'),
+      html
+        .replace(/<a href="(https?:\/\/[^"]*)"/gi, '<a href="$1" target="_blank" rel="noopener noreferrer"')
+        // Wide tables scroll inside their own box instead of widening the page on phones.
+        .replace(/<table>/g, '<div class="overflow-x-auto"><table>')
+        .replace(/<\/table>/g, '</table></div>'),
   },
 })
 

@@ -3,150 +3,15 @@ import type { FocusEvent as ReactFocusEvent } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import Logo from './Logo'
 import { ChevronIcon, CloseIcon } from './icons'
+import { NAV, type NavItem } from './navData'
 
-/* ------------------------------------------------------------------ */
-/* Navigation data — desktop and mobile both render from NAV           */
-/* ------------------------------------------------------------------ */
-
-type NavLinkItem = { label: string; to: string; description?: string; lang?: 'he' }
-type NavGroup = {
-  heading?: string
-  /** Hebrew fragment appended to the heading in parentheses, wrapped in <bdi>. */
-  headingHe?: string
-  items: NavLinkItem[]
-}
-type NavItem = {
-  /** Stable slug used for element ids. */
-  id: string
-  label: string
-  to?: string
-  activePrefixes?: string[]
-  groups?: NavGroup[]
-  mega?: boolean
-  /** Top-level label is Hebrew: wrap it in <bdi lang="he">. */
-  lang?: 'he'
-}
-
-const NAV: readonly NavItem[] = [
-  { id: 'backtest', label: 'Backtest', to: '/backtest', activePrefixes: ['/backtest'] },
-  {
-    id: 'economy',
-    label: 'Economy',
-    activePrefixes: ['/indicators'],
-    groups: [
-      {
-        items: [
-          { label: 'United States', to: '/indicators/us', description: 'GDP, prices, labour, housing, trade' },
-          { label: 'Israel', to: '/indicators/israel', description: 'GDP, prices, labour, money, trade' },
-          { label: 'Germany', to: '/indicators/germany', description: 'GDP, prices, business, trade' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'etfs',
-    label: 'ETFs',
-    activePrefixes: ['/etf'],
-    mega: true,
-    groups: [
-      {
-        heading: 'US-listed ETFs',
-        items: [
-          { label: 'S&P 500 ETFs', to: '/etf/sp500' },
-          { label: 'Nasdaq 100 ETFs', to: '/etf/nasdaq100' },
-          { label: 'MSCI World ETFs', to: '/etf/msci-world' },
-          { label: 'Bond ETFs', to: '/etf/bond' },
-        ],
-      },
-      {
-        heading: 'Israel (TASE) ETFs',
-        items: [
-          { label: 'S&P 500', to: '/etf/israel-sp500' },
-          { label: 'Nasdaq 100', to: '/etf/israel-nasdaq100' },
-          { label: 'MSCI World', to: '/etf/israel-msci-world' },
-          { label: 'TA-125', to: '/etf/israel-ta125' },
-          { label: 'iShares', to: '/etf/ishares-tase' },
-        ],
-      },
-      {
-        heading: 'Sector analysis',
-        items: [{ label: 'Sector Exposure', to: '/etf/sector-exposure' }],
-      },
-    ],
-  },
-  {
-    id: 'exposure',
-    label: 'Exposure Analysis',
-    activePrefixes: ['/fund-exposure'],
-    groups: [
-      {
-        heading: 'Fund holdings',
-        items: [
-          { label: 'MOR Israel TA-125', to: '/fund-exposure/mor-israel-ta125' },
-          { label: 'Yalin Lapidot TA-125 Value', to: '/fund-exposure/yalin-lapidot-ta125-value' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'us-stocks',
-    label: 'US Stocks',
-    activePrefixes: ['/us-stocks'],
-    groups: [
-      {
-        heading: 'Index constituents',
-        items: [
-          { label: 'S&P 500 by index weight', to: '/us-stocks/sp500' },
-          { label: 'Nasdaq 100 by index weight', to: '/us-stocks/nasdaq100' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'israeli-stocks',
-    label: 'Israeli Stocks',
-    activePrefixes: ['/companies-by-weight', '/reit-stocks'],
-    groups: [
-      {
-        heading: 'Index constituents',
-        items: [{ label: 'TA-125 by index weight', to: '/companies-by-weight/ta125' }],
-      },
-      {
-        heading: 'REITs',
-        headingHe: 'נדל"ן מניב',
-        items: [
-          { label: 'סלע נדל"ן', to: '/reit-stocks/1109644', lang: 'he' },
-          { label: 'ריט 1', to: '/reit-stocks/1098920', lang: 'he' },
-        ],
-      },
-    ],
-  },
-  { id: 'hishtalmut', label: 'קרנות השתלמות', to: '/gemel/hishtalmut', activePrefixes: ['/gemel/hishtalmut'], lang: 'he' },
-  { id: 'kupot-gemel', label: 'קופות גמל', to: '/gemel/kupot-gemel', activePrefixes: ['/gemel/kupot-gemel'], lang: 'he' },
-  { id: 'pensia', label: 'קרנות פנסיה', to: '/gemel/pensia', activePrefixes: ['/gemel/pensia'], lang: 'he' },
-  {
-    id: 'learn',
-    label: 'How to Invest',
-    activePrefixes: ['/learn'],
-    groups: [
-      {
-        items: [{ label: 'All investing guides', to: '/learn', description: 'Start here: the full learning hub' }],
-      },
-      {
-        heading: 'Topics',
-        items: [
-          { label: 'Investing Basics', to: '/learn/topic/basics' },
-          { label: 'Stocks', to: '/learn/topic/stocks' },
-          { label: 'ETFs & Index Funds', to: '/learn/topic/etfs' },
-          { label: 'Bonds', to: '/learn/topic/bonds' },
-          { label: 'Portfolio & Risk', to: '/learn/topic/portfolio' },
-          { label: 'Retirement & Savings', to: '/learn/topic/retirement' },
-        ],
-      },
-    ],
-  },
-  { id: 'news', label: 'News', to: '/news', activePrefixes: ['/news'] },
-]
+// Editorial items (How to Invest, News) sit at the far end of the desktop bar, past a hairline.
+const PUSH_END = 'ms-auto border-s border-slate-200 ps-2 xl:ps-3'
+// Static class map so Tailwind sees every class. Stocks: "US stocks" spans both rows of the first column.
+const MEGA_LAYOUT = {
+  2: 'grid grid-cols-2 gap-x-6 gap-y-3 [&>*:first-child]:row-span-2',
+  3: 'grid grid-cols-3 gap-6',
+} as const
 
 const DRAWER_ID = 'mobile-nav-drawer'
 const LG_QUERY = '(min-width: 64rem)'
@@ -155,8 +20,7 @@ const LG_QUERY = '(min-width: 64rem)'
 /* Class tokens                                                        */
 /* ------------------------------------------------------------------ */
 
-// Tighter padding between lg and xl keeps all top-level items on one line at 1024px.
-const TOP_BASE = 'inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium xl:px-3'
+const TOP_BASE = 'inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-medium xl:px-3'
 const TOP_IDLE = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
 const TOP_ACTIVE = 'bg-indigo-50 text-indigo-700'
 
@@ -226,14 +90,14 @@ function NavGroups({
   onNavigate: () => void
 }) {
   const isMobile = variant === 'mobile'
-  const layout = item.mega && !isMobile ? 'grid grid-cols-3 gap-6' : 'space-y-3'
+  const layout = item.mega && !isMobile ? MEGA_LAYOUT[item.mega] : 'space-y-3'
 
   return (
     <div className={layout}>
       {(item.groups ?? []).map((group, index) => {
         const headingId = `nav-${variant}-${item.id}-group-${index}`
         return (
-          <div key={headingId}>
+          <div key={headingId} dir={group.dir} lang={group.dir === 'rtl' ? 'he' : undefined}>
             {group.heading && (
               <p id={headingId} className={`${HEADING} px-3 pb-1 ${isMobile ? 'pt-2' : 'pt-1'}`}>
                 {group.heading}
@@ -253,18 +117,22 @@ function NavGroups({
                     to={link.to}
                     end
                     onClick={onNavigate}
+                    // Hebrew links run RTL as a whole row: text and the current-item bar sit on the right.
+                    dir={link.lang === 'he' ? 'rtl' : undefined}
+                    lang={link.lang}
                     className={({ isActive }) =>
                       `${isMobile ? ITEM_MOBILE : ITEM_DESKTOP} ${isActive ? ITEM_CURRENT : ITEM_IDLE}`
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        <span className="block">
-                          {link.lang === 'he' ? <HebrewText>{link.label}</HebrewText> : link.label}
-                        </span>
+                        <span className="block">{link.label}</span>
                         {link.description && (
                           // slate-600 on the current item's slate-100 background keeps AA contrast.
-                          <span className={`mt-0.5 block text-xs ${isActive ? 'text-slate-600' : 'text-slate-500'}`}>
+                          <span
+                            lang={link.lang === 'he' ? 'en' : undefined}
+                            className={`mt-0.5 block text-xs ${isActive ? 'text-slate-600' : 'text-slate-500'}`}
+                          >
                             {link.description}
                           </span>
                         )}
@@ -433,15 +301,15 @@ export default function Header() {
           </Link>
 
           {/* Desktop navigation */}
-          <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center whitespace-nowrap xl:gap-1">
+          <nav ref={navRef} aria-label="Main" className="hidden min-w-0 flex-1 lg:block">
+            <ul className="flex items-center gap-0.5 whitespace-nowrap xl:gap-1">
               {NAV.map((item) => {
                 const active = isSectionActive(item, pathname)
 
                 if (!item.groups) {
                   if (!item.to) return null
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className={item.pushEnd ? PUSH_END : undefined}>
                       <NavLink to={item.to} end className={() => `${TOP_BASE} ${active ? TOP_ACTIVE : TOP_IDLE}`}>
                         {item.lang === 'he' ? <HebrewText>{item.label}</HebrewText> : item.label}
                         {active && pathname !== item.to && <span className="sr-only">(current section)</span>}
@@ -453,12 +321,17 @@ export default function Header() {
                 const open = openId === item.id
                 const panelId = `nav-desktop-${item.id}-panel`
                 const panelClass = item.mega
-                  ? 'absolute start-0 top-full w-full max-w-3xl rounded-lg border border-slate-200 bg-white p-4 whitespace-normal shadow-lg'
-                  : 'absolute start-0 top-full mt-2 w-max min-w-56 max-w-xs rounded-lg border border-slate-200 bg-white p-2 whitespace-normal shadow-lg'
+                  ? `absolute start-0 top-full w-full ${item.mega === 2 ? 'max-w-xl' : 'max-w-3xl'} rounded-lg border border-slate-200 bg-white p-4 whitespace-normal shadow-lg`
+                  : // Items at the far end open towards the start so the panel stays inside the window.
+                    `absolute ${item.pushEnd ? 'end-0' : 'start-0'} top-full mt-2 w-max min-w-56 max-w-xs rounded-lg border border-slate-200 bg-white p-2 whitespace-normal shadow-lg`
 
                 return (
                   // Mega panel anchors to the header's inner container, so its <li> is not positioned.
-                  <li key={item.id} className={item.mega ? undefined : 'relative'} onBlur={handleItemBlur(item.id)}>
+                  <li
+                    key={item.id}
+                    className={`${item.mega ? '' : 'relative'} ${item.pushEnd ? PUSH_END : ''}`}
+                    onBlur={handleItemBlur(item.id)}
+                  >
                     <button
                       type="button"
                       ref={(el) => {
@@ -515,8 +388,11 @@ export default function Header() {
           aria-modal="true"
           aria-label="Menu"
           inert={!drawerOpen}
-          className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-sm flex-col bg-white shadow-lg transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
-            drawerOpen ? 'visible translate-x-0' : 'invisible translate-x-full rtl:-translate-x-full'
+          className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-sm flex-col bg-white shadow-lg duration-300 ease-out motion-reduce:transition-none ${
+            // Opening: visibility flips at once so the close button can take focus; closing: it waits for the slide.
+            drawerOpen
+              ? 'visible translate-x-0 transition-[translate]'
+              : 'invisible translate-x-full transition-[translate,visibility] rtl:-translate-x-full'
           }`}
         >
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4">
@@ -554,9 +430,11 @@ export default function Header() {
                         to={item.to}
                         end
                         onClick={() => closeDrawer(false)}
+                        dir={item.lang === 'he' ? 'rtl' : undefined}
+                        lang={item.lang}
                         className={() => `${MOBILE_TOP} ${active ? TOP_ACTIVE : MOBILE_TOP_IDLE}`}
                       >
-                        {item.lang === 'he' ? <HebrewText>{item.label}</HebrewText> : item.label}
+                        {item.label}
                         {active && pathname !== item.to && <span className="sr-only">(current section)</span>}
                       </NavLink>
                     </li>

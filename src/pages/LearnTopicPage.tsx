@@ -10,7 +10,7 @@ export default function LearnTopicPage() {
 
   if (!hub) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
         {error ? <ErrorState message="Could not load the guides right now. Try again in a moment." /> : <LoadingState />}
       </div>
     )
@@ -23,27 +23,27 @@ export default function LearnTopicPage() {
   return (
     <div>
       <section className="bg-slate-900 text-white">
-        <div className="mx-auto max-w-5xl px-4 py-10">
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
           <nav aria-label="Breadcrumb" className="text-sm text-slate-300">
-            <Link to="/learn" className="hover:text-white hover:underline">
+            <Link to="/learn" className="inline-flex py-2 hover:text-white hover:underline sm:py-0">
               How to Invest
             </Link>
             <span aria-hidden="true"> / </span>
             <span aria-current="page">{topic.title}</span>
           </nav>
-          <h1 className="mt-2 text-3xl font-bold">{topic.title}</h1>
-          <p className="mt-2 max-w-2xl text-slate-300">{topic.blurb}</p>
+          <h1 className="mt-1 text-[1.75rem]/tight font-bold sm:mt-2 sm:text-3xl">{topic.title}</h1>
+          <p className="mt-2 max-w-2xl text-[15px] text-slate-300 sm:text-base">{topic.blurb}</p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl px-4 py-10">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {articles.map((a) => (
             <LearnArticleCard key={a.slug} article={a} topic={topic} />
           ))}
         </div>
 
-        <section aria-labelledby="other-topics" className="mt-12">
+        <section aria-labelledby="other-topics" className="mt-10 sm:mt-12">
           <h2 id="other-topics" className="text-lg font-semibold text-slate-900">
             Explore other topics
           </h2>
@@ -54,7 +54,7 @@ export default function LearnTopicPage() {
                 <li key={t.id}>
                   <Link
                     to={`/learn/topic/${t.id}`}
-                    className={`inline-flex rounded-full px-3 py-1.5 text-sm font-medium hover:underline ${t.chip}`}
+                    className={`inline-flex rounded-full px-3 py-2.5 text-sm sm:py-1.5 font-medium hover:underline ${t.chip}`}
                   >
                     {t.title}
                   </Link>

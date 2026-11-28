@@ -16,6 +16,8 @@ import type { ReitStockDetail, ReitYear } from '../types'
 import { LoadingState, ErrorState } from '../components/StatusMessage'
 import StatCard from '../components/StatCard'
 import DataDisclaimer from '../components/DataDisclaimer'
+import PageMasthead from '../components/PageMasthead'
+import { CELL, PAGE, STICKY_TD, STICKY_TH } from '../components/pageStyles'
 
 function midpoint(range: ReitYear['noi']): number | null {
   if (range.value != null) return range.value
@@ -77,28 +79,34 @@ export default function ReitStockPage() {
   const forecastYears = data.years.filter((y) => y.status !== 'actual').map((y) => y.year)
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-slate-900" dir="rtl">
-          {data.company.name} <span className="text-base font-normal text-slate-400">(קרן ריט)</span>
-        </h1>
+    <div>
+      <PageMasthead
+        eyebrow="מניות ישראליות"
+        dir="rtl"
+        title={
+          <>
+            {data.company.name} <span className="text-base font-normal text-slate-400 sm:text-xl">(קרן ריט)</span>
+          </>
+        }
+      >
         <Link
           to={`/companies-by-weight/company/${data.security_id}`}
-          className="text-sm text-indigo-600 hover:underline"
+          className="inline-block py-1 text-sm text-indigo-600 hover:underline"
         >
           לדוחות הכספיים המלאים ולמכפילים ההיסטוריים ←
         </Link>
-      </div>
-      <p className="mb-6 text-sm text-slate-500" dir="rtl">
-        מקור נתוני NOI/FFO/NAV: {data.source.title} מיום {data.source.publish_date} (
-        <a href={data.source.pdf_url} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
-          PDF
-        </a>
-        )
-      </p>
+        <p className="mt-1 text-sm text-slate-500">
+          מקור נתוני NOI/FFO/NAV: {data.source.title} מיום {data.source.publish_date} (
+          <a href={data.source.pdf_url} target="_blank" rel="noreferrer" className="text-indigo-600 hover:underline">
+            PDF
+          </a>
+          )
+        </p>
+      </PageMasthead>
+      <div className={PAGE}>
 
       {/* KPI strip -- the headline numbers for a prospective REIT investor */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:grid-cols-3 sm:gap-4 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <StatCard
           label={`מכפיל NAV (${latest?.year ?? ''})`}
           value={fmtMultiple(latest?.p_nav ?? null)}
@@ -116,16 +124,16 @@ export default function ReitStockPage() {
         />
       </div>
       {latest && (
-        <p className="mb-8 text-sm text-slate-600" dir="rtl">
+        <p className="mb-6 text-sm text-slate-600 sm:mb-8" dir="rtl">
           החברה נסחרת כיום קרוב מאוד לשווי הנכסים הנקי שלה (מכפיל NAV ≈ {fmtMultiple(latest.p_nav)}) ובכ-
           {fmtMultiple(latest.p_ffo)} על ה-FFO הריאלי שלה.
         </p>
       )}
 
       {/* Charts */}
-      <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-slate-900" dir="rtl">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:gap-6 lg:grid-cols-2">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 className="mb-4 text-base font-semibold text-slate-900 sm:text-lg" dir="rtl">
             צמיחת NOI ו-FFO (מיליוני ש"ח)
           </h2>
           <ResponsiveContainer width="100%" height={260}>
@@ -144,8 +152,8 @@ export default function ReitStockPage() {
           </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-slate-900" dir="rtl">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <h2 className="mb-4 text-base font-semibold text-slate-900 sm:text-lg" dir="rtl">
             NAV מול שווי שוק (מיליוני ש"ח)
           </h2>
           <ResponsiveContainer width="100%" height={260}>
@@ -167,41 +175,43 @@ export default function ReitStockPage() {
       </div>
 
       {/* By-year table */}
-      <div className="mb-8 overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm" dir="rtl">
+      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm sm:mb-8" dir="rtl">
+        <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
-              <th className="px-4 py-3">שנה</th>
-              <th className="px-4 py-3">NOI</th>
-              <th className="px-4 py-3">FFO ריאלי</th>
-              <th className="px-4 py-3">FFO למניה (אג')</th>
-              <th className="px-4 py-3">שווי שוק</th>
-              <th className="px-4 py-3">GAV (שווי נכסים)</th>
-              <th className="px-4 py-3">חוב נטו</th>
-              <th className="px-4 py-3">NAV</th>
-              <th className="px-4 py-3">מכפיל NAV</th>
-              <th className="px-4 py-3">מכפיל FFO</th>
-              <th className="px-4 py-3">סטטוס</th>
+              <th className={`${CELL} ${STICKY_TH}`}>שנה</th>
+              <th className={CELL}>NOI</th>
+              <th className={CELL}>FFO ריאלי</th>
+              <th className={CELL}>FFO למניה (אג')</th>
+              <th className={CELL}>שווי שוק</th>
+              <th className={CELL}>GAV (שווי נכסים)</th>
+              <th className={CELL}>חוב נטו</th>
+              <th className={CELL}>NAV</th>
+              <th className={CELL}>מכפיל NAV</th>
+              <th className={CELL}>מכפיל FFO</th>
+              <th className={CELL}>סטטוס</th>
             </tr>
           </thead>
           <tbody>
             {data.years.map((y) => (
-              <tr key={y.year} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                <td className="px-4 py-3 font-semibold text-slate-900">{y.year}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{y.noi.display}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{y.ffo.display}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{y.ffo_per_share.display}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMillions(y.market_cap)}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMillions(y.gav)}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMillions(y.net_debt)}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMillions(y.nav)}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMultiple(y.p_nav)}</td>
-                <td className="px-4 py-3 text-slate-700" dir="ltr">{fmtMultiple(y.p_ffo)}</td>
-                <td className="px-4 py-3 text-xs text-slate-500">{y.status_label}</td>
+              <tr key={y.year} className="group border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                <td className={`${CELL} ${STICKY_TD} font-semibold text-slate-900`}>{y.year}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{y.noi.display}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{y.ffo.display}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{y.ffo_per_share.display}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMillions(y.market_cap)}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMillions(y.gav)}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMillions(y.net_debt)}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMillions(y.nav)}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMultiple(y.p_nav)}</td>
+                <td className={`${CELL} tabular-nums text-slate-700`} dir="ltr">{fmtMultiple(y.p_ffo)}</td>
+                <td className={`${CELL} text-xs text-slate-500`}>{y.status_label}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400" dir="rtl">
           {missingNavYears.length > 0 &&
             `NAV ומכפיל NAV אינם זמינים עבור ${missingNavYears[0]}-${missingNavYears[missingNavYears.length - 1]} (מגבלת נתוני מאזן היסטוריים). `}
@@ -211,9 +221,9 @@ export default function ReitStockPage() {
       </div>
 
       {/* General company info -- everything else the app tracks for this stock */}
-      <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm" dir="rtl">
+      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5" dir="rtl">
         <h2 className="mb-3 text-lg font-semibold text-slate-900">פרטי החברה</h2>
-        <dl className="mb-3 grid grid-cols-2 gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
+        <dl className="mb-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:gap-x-8 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-slate-500">ענף</dt>
             <dd className="font-medium text-slate-900">{data.detail.industry ?? '—'}</dd>
@@ -244,6 +254,7 @@ export default function ReitStockPage() {
         )}
       </div>
       <DataDisclaimer source="company reports filed on TASE MAYA, bizportal.co.il" />
+      </div>
     </div>
   )
 }

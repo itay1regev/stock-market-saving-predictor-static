@@ -4,6 +4,8 @@ import type { Company, CompaniesResponse } from '../types'
 import { LoadingState, ErrorState } from '../components/StatusMessage'
 import CompanyTable from '../components/CompanyTable'
 import DataDisclaimer from '../components/DataDisclaimer'
+import PageMasthead from '../components/PageMasthead'
+import { PAGE } from '../components/pageStyles'
 
 type CompanyIndex = 'ta125'
 
@@ -33,14 +35,16 @@ export default function CompaniesByWeightPage() {
   }, [config])
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">{config.title}</h1>
+    <div>
+      <PageMasthead eyebrow="Israeli Stocks" title={config.title} />
+      <div className={PAGE}>
 
       {loading && <LoadingState message="Loading company data…" />}
       {error && <ErrorState message={error} />}
 
       {!loading && !error && <CompanyTable companies={companies} />}
       <DataDisclaimer source="bizportal.co.il" />
+      </div>
     </div>
   )
 }

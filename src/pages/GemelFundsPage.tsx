@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom'
 import { LoadingState, ErrorState } from '../components/StatusMessage'
 import { ChevronIcon } from '../components/icons'
 import DataDisclaimer from '../components/DataDisclaimer'
+import PageMasthead from '../components/PageMasthead'
+import { CELL, FIELD, PAGE, STICKY_TH } from '../components/pageStyles'
 
 type GemelKind = 'hishtalmut' | 'kupot-gemel' | 'pensia'
 
@@ -91,12 +93,12 @@ export default function GemelFundsPage() {
   ]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div>
+      <PageMasthead eyebrow="חיסכון לטווח ארוך" title={config.title} dir="rtl" lang="he">
+        השוואת תשואות לפי מסלול השקעה. התשואות מצטברות ולפני דמי ניהול. לחצו על כותרת עמודה כדי למיין.
+      </PageMasthead>
+      <div className={PAGE}>
       <div dir="rtl" lang="he">
-        <h1 className="mb-2 text-2xl font-semibold text-slate-900">{config.title}</h1>
-        <p className="mb-6 text-sm text-slate-600">
-          השוואת תשואות לפי מסלול השקעה. התשואות מצטברות ולפני דמי ניהול. לחצו על כותרת עמודה כדי למיין.
-        </p>
 
         {loading && <LoadingState message="טוען נתונים…" />}
         {error && <ErrorState message={error} />}
@@ -111,7 +113,7 @@ export default function GemelFundsPage() {
                   setGroupIndex(Number(e.target.value))
                   setSortKey(null)
                 }}
-                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                className={`rounded-md border border-slate-300 bg-white px-3 py-2 ${FIELD}`}
               >
                 {data.groups.map((g, i) => (
                   <option key={g.title} value={i}>
@@ -122,11 +124,11 @@ export default function GemelFundsPage() {
             </label>
 
             <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-              <table className="w-full min-w-[640px] text-sm">
+              <table className="w-full min-w-[34rem] text-sm">
                 <caption className="sr-only">{group.title}</caption>
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-start text-xs font-medium text-slate-500">
-                    <th scope="col" className="px-4 py-3 text-start">
+                    <th scope="col" className={`${CELL} ${STICKY_TH} text-start`}>
                       שם הקופה
                     </th>
                     {columns.map((col) => (
@@ -134,12 +136,12 @@ export default function GemelFundsPage() {
                         key={col.key}
                         scope="col"
                         aria-sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                        className="px-4 py-3 text-center"
+                        className={`${CELL} text-center`}
                       >
                         <button
                           type="button"
                           onClick={() => handleSort(col.key)}
-                          className="inline-flex items-center gap-1 rounded-md hover:text-slate-700"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-md hover:text-slate-700 sm:min-h-0"
                         >
                           {col.label}
                           {sortKey === col.key && (
@@ -152,15 +154,15 @@ export default function GemelFundsPage() {
                 </thead>
                 <tbody>
                   {rows.map((f) => (
-                    <tr key={f.name} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                      <th scope="row" className="px-4 py-3 text-start font-medium text-slate-900">
+                    <tr key={f.name} className="group border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                      <th scope="row" className={`${CELL} sticky start-0 z-10 bg-white text-start font-medium text-slate-900 group-hover:bg-slate-50`}>
                         {f.name}
                       </th>
                       {columns.map((col) => (
                         <td
                           key={col.key}
                           dir="ltr"
-                          className={`px-4 py-3 text-center tabular-nums ${pctColor(f[col.key])}`}
+                          className={`${CELL} text-center tabular-nums ${pctColor(f[col.key])}`}
                         >
                           {formatPct(f[col.key])}
                         </td>
@@ -171,14 +173,14 @@ export default function GemelFundsPage() {
                 {group.average && (
                   <tfoot>
                     <tr className="border-t border-slate-200 bg-slate-50 font-medium">
-                      <th scope="row" className="px-4 py-3 text-start text-slate-700">
+                      <th scope="row" className={`${CELL} ${STICKY_TH} text-start text-slate-700`}>
                         תשואה ממוצעת לקבוצה
                       </th>
                       {columns.map((col) => (
                         <td
                           key={col.key}
                           dir="ltr"
-                          className={`px-4 py-3 text-center tabular-nums ${pctColor(group.average![col.key])}`}
+                          className={`${CELL} text-center tabular-nums ${pctColor(group.average![col.key])}`}
                         >
                           {formatPct(group.average![col.key])}
                         </td>
@@ -194,6 +196,7 @@ export default function GemelFundsPage() {
       </div>
 
       <DataDisclaimer source="mygemel.net" />
+      </div>
     </div>
   )
 }

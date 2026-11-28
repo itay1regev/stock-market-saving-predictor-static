@@ -20,18 +20,18 @@ export default function NewsSectionPage() {
     <div>
       <title>{`${section.title} | BacktestIQ`}</title>
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 pt-8 pb-3">
+        <div className="mx-auto max-w-5xl px-4 pt-5 pb-3 sm:pt-8">
           <p className={NEWS_EYEBROW}>
-            <Link to="/news" className="hover:underline">
+            <Link to="/news" className="inline-block py-1.5 hover:underline sm:py-0">
               News
             </Link>
           </p>
-          <h1 className="mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">{section.title}</h1>
+          <h1 className="mt-0.5 text-[1.75rem]/tight font-bold text-slate-900 sm:mt-1 sm:text-4xl">{section.title}</h1>
         </div>
       </div>
       <NewsSectionNav />
 
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
         {!posts &&
           (error ? (
             <ErrorState message="Could not load the news right now." onRetry={retry} />
@@ -49,12 +49,12 @@ export default function NewsSectionPage() {
         )}
 
         {lead && (
-          <div className="grid items-start gap-10 lg:grid-cols-3">
+          <div className="grid items-start gap-8 sm:gap-10 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <h2 className="sr-only">Stories</h2>
               <NewsCard post={lead} variant="lead" showCategory={false} />
               {rest.length > 0 && (
-                <ul className="mt-6 divide-y divide-slate-200 border-t border-slate-200">
+                <ul className="mt-4 divide-y sm:mt-6 divide-slate-200 border-t border-slate-200">
                   {rest.map((p) => (
                     <li key={p.slug}>
                       <NewsCard post={p} variant="row" showCategory={false} />

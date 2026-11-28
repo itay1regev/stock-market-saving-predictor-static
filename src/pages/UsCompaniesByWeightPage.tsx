@@ -4,6 +4,8 @@ import type { UsIndexResponse } from '../types'
 import { LoadingState, ErrorState } from '../components/StatusMessage'
 import UsCompanyTable from '../components/UsCompanyTable'
 import DataDisclaimer from '../components/DataDisclaimer'
+import PageMasthead from '../components/PageMasthead'
+import { PAGE } from '../components/pageStyles'
 
 type UsIndex = 'sp500' | 'nasdaq100'
 
@@ -38,15 +40,18 @@ export default function UsCompaniesByWeightPage() {
   }, [config])
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="mb-1 text-2xl font-semibold text-slate-900">{config.title}</h1>
-      {data && <p className="mb-6 text-sm text-slate-500">Snapshot from {data.as_of}</p>}
+    <div>
+      <PageMasthead eyebrow="US Stocks" title={config.title}>
+        {data && <p>Snapshot from {data.as_of}</p>}
+      </PageMasthead>
+      <div className={PAGE}>
 
       {loading && <LoadingState message="Loading company data…" />}
       {error && <ErrorState message={error} />}
 
       {data && <UsCompanyTable companies={data.companies} />}
       <DataDisclaimer source={data ? data.sources.map((s) => s.label).join(', ') : undefined} />
+      </div>
     </div>
   )
 }
