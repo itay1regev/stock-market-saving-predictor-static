@@ -1,4 +1,4 @@
-{ "name": "stock-market-web-app",
+{ "name": "stock-market-saving-predictor-static",
   "compatibility_date": "2026-12-13",
     "assets": {
             "directory": "./dist",
