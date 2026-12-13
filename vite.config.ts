@@ -4,6 +4,6 @@ import { defineConfig } from 'vite'
 
 // Static build only -- no backend, so no dev-server proxy is needed.
 export default defineConfig({
-  base: '/stock-market-saving-predictor-static/',
+  base: '/',
   plugins: [react(), tailwindcss()],
 })
